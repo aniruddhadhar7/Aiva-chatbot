@@ -1,0 +1,17 @@
+.coinBalance{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-width:76px;padding:8px 10px;border:1px solid rgba(223,174,61,.4);border-radius:999px;background:rgba(179,126,20,.14);color:#f6cf70;white-space:nowrap;font-size:14px;line-height:1}
+.coinBalance svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.coinBalance strong{font-variant-numeric:tabular-nums}.coinBalance span{font-size:12px}
+[data-theme=light] .coinBalance{background:rgba(255,242,205,.8);color:#805200;border-color:#d9b66d}
+.rewardGuide{margin:0 0 16px;color:var(--muted);font-size:14px}.rewardGuide strong{color:#d59a28}
+@media(max-width:900px){.side{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(42px,.8fr) minmax(42px,.7fr)}.coinBalance{min-width:0;padding:7px 3px;gap:3px;font-size:11px}.coinBalance svg{width:16px;height:16px}.coinBalance span{display:none}}
+.options button.correctOption,.options button.correctOption:disabled{border-color:#19a76c;background:#123f35;color:#d5ffea;opacity:1}
+.options button.incorrectOption,.options button.incorrectOption:disabled{border-color:#e26a6a;background:#482a34;color:#ffe2e2;opacity:1}
+.options button:disabled{cursor:default;opacity:.8;transform:none}
+.answerTag{margin-left:auto;font-size:13px;color:#66e1a9;white-space:nowrap}
+.answerExplanation{margin-top:20px;padding:18px;border:1px solid #2c8b64;border-radius:12px;background:rgba(30,139,90,.12);color:var(--ink);overflow-wrap:anywhere}
+.answerExplanation>strong{color:#61d9a1}.answerExplanation p{margin:8px 0 0}
+[data-theme=light] .options button.correctOption,[data-theme=light] .options button.correctOption:disabled{background:#e1f8ea;color:#145437;border-color:#21915b}
+[data-theme=light] .options button.incorrectOption,[data-theme=light] .options button.incorrectOption:disabled{background:#fff0f0;color:#842c2c;border-color:#d95858}
+[data-theme=light] .answerTag,[data-theme=light] .answerExplanation>strong{color:#176642}
+@media(max-width:540px){.options button{min-width:0;align-items:flex-start}.options button span{min-width:0;overflow-wrap:anywhere}.answerTag{font-size:11px}.answerExplanation{padding:14px}.practiceTitle{flex-wrap:wrap}.scorebar{max-width:100%}}
+@media(max-width:900px){.side{left:12px;right:auto;width:calc(100% - 24px);transform:none;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(36px,.75fr) minmax(40px,.75fr)}.side .nav{overflow-wrap:normal;word-break:normal;font-size:clamp(8px,2vw,11px)}}

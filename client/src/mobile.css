@@ -1,0 +1,39 @@
+/* Compact navigation: all destinations remain one tap away in the menu. */
+.workspaceNavigation{display:none}
+@media(max-width:900px){
+  html{overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable}
+  .side{display:flex;flex-direction:row;align-items:center;gap:10px;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;width:auto;height:60px;padding:8px 10px;transform:none}
+  .side .brand{display:flex;align-items:center;gap:7px;min-width:0;margin:0 auto 0 0;padding:0 3px;font-size:21px;line-height:1;letter-spacing:-.04em}
+  .side .brand i{width:32px;height:32px;font-size:19px;border-radius:9px}
+  .side>.nav,.side>.label,.sidefoot{display:none}
+  .side .coinBalance{flex:none;min-width:0;min-height:40px;padding:8px 10px;gap:5px;font-size:14px}
+  .side .coinBalance svg{width:18px;height:18px}
+  .side .workspaceToggle{display:inline-flex;flex:none;min-height:44px;margin:0;padding:8px 12px;gap:7px;border-radius:12px;font-size:14px}
+  .side .workspaceToggle span:last-child{display:inline}
+  .workspaceNavigation{display:grid;gap:5px;padding:2px 0 16px;border-bottom:1px solid var(--line)}
+  .workspaceNavLabel{padding:0 10px 8px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em}
+  .workspaceLink{display:flex;align-items:center;gap:13px;min-height:48px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);text-align:left;font:600 15px Geist,system-ui,sans-serif;cursor:pointer}
+  .workspaceLink .icon{width:21px;height:21px;color:var(--muted)}
+  .workspaceLink span:nth-child(2){flex:1}.workspaceLink span:last-child{font-size:20px;color:var(--muted)}
+  .workspaceLink.active{background:var(--soft);color:var(--accent)}.workspaceLink.active .icon{color:var(--accent)}
+  .workspacePanel{width:min(380px,100%);gap:14px}.workspaceProfile{display:none}
+  main{margin:0;padding-top:calc(80px + env(safe-area-inset-top))}
+  .content{width:100%;max-width:100%;padding:12px 16px calc(36px + env(safe-area-inset-bottom))}
+  .content>*{min-width:0}.combinedHero{display:flex;flex-direction:column;align-items:stretch;gap:20px;padding:24px;margin:0 0 16px;border-radius:16px}
+  .combinedHero h1{font-size:clamp(30px,8vw,38px);line-height:1.14;letter-spacing:-.035em;overflow-wrap:anywhere}
+  .combinedHero p{font-size:16px;line-height:1.55}.combinedHero .buttons{gap:10px;margin-top:18px}.combinedHero .welcomeEdit{align-self:flex-start}
+  .accountCard,.syncStatus{min-width:0;overflow-wrap:anywhere}.syncStatus{gap:10px}
+  .motivation{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 10px;align-items:start;padding:18px 0;margin:4px 0 24px}
+  .motivationIcon{font-size:32px;line-height:1}.motivation p{margin:4px 0 0;font-size:16px;line-height:1.5}.motivation button{grid-column:2;justify-self:start;min-height:40px;margin-top:4px;padding:7px 11px}
+  .sectionTitle{display:block;margin:28px 0 16px}.sectionTitle h2{font-size:25px}.sectionTitle p{margin-top:5px}
+  .modules,.progressGrid,.practiceGrid,.chatGrid,.progressDetails{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;max-width:100%}
+  .module{min-height:0;padding:20px;border-radius:14px}.module h3{margin:14px 0 5px;font-size:21px}.module p{font-size:15px;line-height:1.55}.module footer{gap:10px;flex-wrap:wrap}
+  .progressCard,.activityCard,.statsCard{min-width:0;padding:20px;border-radius:14px}.activityRow{min-width:0}.activityRow>div{min-width:0;overflow-wrap:anywhere}
+  .practiceTitle{display:flex;flex-direction:column;align-items:stretch;gap:16px;margin-bottom:18px}.practiceTitle h1,.chatIntro h1,.progressPageTitle h1{font-size:clamp(30px,8vw,38px);line-height:1.13;letter-spacing:-.035em}.practiceTitle>div>p,.chatIntro>p{font-size:16px;line-height:1.55}
+  .scorebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-radius:12px;overflow:hidden}.scorebar b{min-width:0;padding:12px 10px;font-size:15px}.scorebar small{font-size:10px;white-space:normal}
+  .rewardGuide{font-size:14px;line-height:1.5;margin:0 0 14px}.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;margin-bottom:16px;border-radius:14px}.filters label{min-width:0;font-size:13px}.filters select,.filters>button{width:100%;min-height:46px;font-size:16px}
+  .question,.answer,.startCard,.evaluation{min-width:0;padding:20px;border-radius:14px}.questionMeta{flex-wrap:wrap;gap:7px 12px;line-height:1.4}.question .text{font-size:17px;line-height:1.65;overflow-wrap:anywhere}.markdown pre{max-width:100%;overflow-x:auto;font-size:13px;line-height:1.6;padding:14px}.answer{margin-top:14px}.answer h3{font-size:20px}.options button{width:100%;min-height:48px;font-size:15px;line-height:1.45}.answer footer,.chatInput footer{gap:10px;flex-wrap:wrap}.answer footer .primary{min-height:44px}.answer textarea,.chatInput textarea{font-size:16px}
+  .progressSummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}.progressSummary article{padding:16px;min-width:0}.progressSummary strong{font-size:26px}.barChart{gap:4px}.statsHeader{flex-wrap:wrap}
+  .promptList{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.promptList button{min-width:0;max-width:100%;white-space:normal;text-align:left}.messages{min-height:0;padding:12px 0 20px;gap:16px}.message{max-width:100%;min-width:0}.message>div{min-width:0}.message .markdown{overflow-wrap:anywhere}.chatInput{border-radius:14px;padding:14px}.chatInput footer small{flex:1;min-width:120px}
+}
+@media(max-width:360px){.side{left:8px;right:8px;gap:6px}.side .brand{font-size:19px}.side .workspaceToggle{padding-inline:9px}.content{padding-inline:12px}.progressSummary{grid-template-columns:1fr 1fr}.combinedHero,.question,.answer{padding:18px}}

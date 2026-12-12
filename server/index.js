@@ -2,9 +2,11 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
 import { GoogleGenAI } from "@google/genai";
+import { selectPracticeQuestion } from "./practiceQuestions.js";
 
-dotenv.config();
+dotenv.config({ path: fileURLToPath(new URL(".env", import.meta.url)), quiet: true });
 
 const app = express();
 app.use(cors());
@@ -39,10 +41,8 @@ const CANDIDATE_MODELS = [
 const cleanJson = (text) => {
   if (!text) return null;
   try {
-    const cleaned = text
-      .replace(/```json/gi, "")
-      .replace(/```/g, "")
-      .trim();
+    // Strip only an outer JSON fence. Code fences inside JSON strings are data.
+    const cleaned = text.trim().replace(/^```(?:json)?\s*\n([\s\S]*?)\n```\s*$/i, "$1");
     return JSON.parse(cleaned);
   } catch {
     const match = text.match(/\{[\s\S]*\}/);
@@ -69,7 +69,8 @@ async function callGeminiWithKeyAndModelRotation(customHeaderKey, apiCallFn) {
         const result = await apiCallFn(aiInstance, modelName);
         return result;
       } catch (err) {
-        console.warn(`[Failover] Key (${currentKey.slice(0, 8)}...) on Model (${modelName}) failed: ${err.message}`);
+        if (err.partialResponse) throw err;
+        console.warn(`[Failover] Model (${modelName}) failed: ${err.message}`);
         lastError = err;
         // If error is 429 quota or rate limit, break out of this key to try the next key immediately
         if (err.message && (err.message.includes("429") || err.message.includes("quota") || err.message.includes("RESOURCE_EXHAUSTED"))) {
@@ -584,9 +585,11 @@ router.post("/chat", async (req, res) => {
   });
 
   let streamSuccess = false;
+  let streamOpen = true;
+  let sentText = false;
 
   try {
-    await callGeminiWithKeyAndModelRotation(customHeaderKey, async (aiInstance, modelName) => {
+    await Promise.race([callGeminiWithKeyAndModelRotation(customHeaderKey, async (aiInstance, modelName) => {
       const stream = await aiInstance.models.generateContentStream({
         model: modelName,
         contents: contents,
@@ -597,18 +600,26 @@ router.post("/chat", async (req, res) => {
         },
       });
 
-      for await (const chunk of stream) {
-        if (chunk.text) res.write(chunk.text);
+      try {
+        for await (const chunk of stream) {
+          if (!streamOpen) break;
+          if (chunk.text) { res.write(chunk.text); sentText = true; }
+        }
+      } catch (error) {
+        if (sentText) error.partialResponse = true;
+        throw error;
       }
       streamSuccess = true;
-    });
+    }), new Promise((_, reject) => setTimeout(() => reject(new Error("Chat generation timed out")), 10000))]);
   } catch (error) {
     console.warn("Live chat stream fallback triggered:", error.message);
   }
 
-  if (!streamSuccess) {
-    const smartFallback = getLocalSmartResponse(prompt);
-    res.write(smartFallback);
+  streamOpen = false;
+  if (!streamSuccess && !sentText) {
+    res.write("[Offline reference response — the live mentor is temporarily unavailable.]\n\n" + getLocalSmartResponse(prompt));
+  } else if (!streamSuccess) {
+    res.write("\n\n[The response was interrupted. Please try again.]");
   }
 
   res.end();
@@ -692,17 +703,20 @@ Return ONLY valid JSON matching this schema:
 }`;
     }
 
+    const signal = AbortSignal.timeout(5000);
     const data = await callGeminiWithKeyAndModelRotation(customHeaderKey, async (aiInstance, modelName) => {
+      if (signal.aborted) throw new Error("Question generation timed out");
       const response = await aiInstance.models.generateContent({
         model: modelName,
         contents: prompt,
         config: {
           responseMimeType: "application/json",
           maxOutputTokens: 550,
+          abortSignal: signal,
         },
       });
       const parsed = cleanJson(response.text);
-      if (!parsed || !parsed.question) {
+      if (!parsed || typeof parsed.question !== "string" || (isMcq && (!Array.isArray(parsed.options) || parsed.options.length !== 4 || parsed.options.some(option => typeof option !== "string" || !option.trim()) || !/^[A-D]$/.test(parsed.correctOption || "") || typeof parsed.explanation !== "string" || !parsed.explanation.trim()))) {
         throw new Error("Invalid JSON structure from Gemini");
       }
       return parsed;
@@ -712,7 +726,10 @@ Return ONLY valid JSON matching this schema:
   } catch (error) {
     console.warn("Viva Question AI generation fallback:", error.message);
     
-    const poolKey = isMcq ? "Placement Technical MCQ & Pseudo-Code" : (FALLBACK_QUESTIONS[topic] ? topic : "C Programming");
+    if (isMcq) {
+      return res.json({...selectPracticeQuestion(req.body.subTopic, recentQuestions), type: "mcq", topic: req.body.subTopic || topic, difficulty: "Practice", companyTag: "Curated practice", isCurated: true});
+    }
+    const poolKey = FALLBACK_QUESTIONS[topic] ? topic : "C Programming";
     const topicQuestions = FALLBACK_QUESTIONS[poolKey] || FALLBACK_QUESTIONS["Placement Technical MCQ & Pseudo-Code"];
     
     const askedSet = new Set((recentQuestions || []).map(q => (q || "").toLowerCase().trim()));
@@ -746,7 +763,8 @@ router.post("/viva/evaluate", async (req, res) => {
     difficulty = "Easy",
     isMcq = false,
     correctOption = null,
-    explanation = null
+    explanation = null,
+    selectedOption = null
   } = req.body || {};
 
   const customHeaderKey = req.headers["x-gemini-api-key"] || "";
@@ -760,10 +778,12 @@ router.post("/viva/evaluate", async (req, res) => {
     const userClean = userAnswer.trim().toUpperCase();
     const correctClean = correctOption.trim().toUpperCase();
     
-    const isCorrect = userClean.startsWith(correctClean) || userClean.includes(`OPTION ${correctClean}`) || userClean.includes(`(${correctClean})`);
+    const selectedClean = typeof selectedOption === "string" ? selectedOption.trim().toUpperCase() : "";
+    const isCorrect = selectedClean ? selectedClean === correctClean : userClean === correctClean || userClean.startsWith(`${correctClean})`) || userClean.startsWith(`${correctClean}.`);
 
     return res.json({
       score: isCorrect ? 10 : 0,
+      correctOption: correctClean,
       verdict: isCorrect ? "Correct Option! 🎉" : "Incorrect Option ❌",
       feedback: isCorrect
         ? `Spot on! Option ${correctClean} is the correct answer.`
@@ -788,7 +808,7 @@ Evaluate constructively for campus recruitment standards. Return ONLY a JSON obj
   "idealAnswer": "Concise, benchmark placement model answer formatted with markdown bolding and bullet points"
 }`;
 
-    const data = await callGeminiWithKeyAndModelRotation(customHeaderKey, async (aiInstance, modelName) => {
+    const data = await Promise.race([callGeminiWithKeyAndModelRotation(customHeaderKey, async (aiInstance, modelName) => {
       const response = await aiInstance.models.generateContent({
         model: modelName,
         contents: prompt,
@@ -802,13 +822,12 @@ Evaluate constructively for campus recruitment standards. Return ONLY a JSON obj
         throw new Error("Invalid evaluation JSON from Gemini");
       }
       return parsed;
-    });
+    }), new Promise((_, reject) => setTimeout(() => reject(new Error("Evaluation timed out")), 10000))]);
 
     res.json(data);
   } catch (error) {
     console.warn("Viva Evaluation fallback:", error.message);
-    const fallbackData = fallbackEvaluation(question, userAnswer, topic, difficulty);
-    res.json(fallbackData);
+    res.status(503).json({ error: "Evaluation is temporarily unavailable. Please try again." });
   }
 });
 

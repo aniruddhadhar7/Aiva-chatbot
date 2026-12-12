@@ -63,6 +63,34 @@ Powered by Google Gemini's low-latency flash models with automatic multi-model f
 
 ## 💻 Local Development Setup
 
+### Google sign-in with Firebase
+
+Aiva supports optional Google sign-in through Firebase Authentication. Create a
+Firebase project, register a web app, and enable **Google** under Authentication →
+Sign-in method. Copy `client/.env.example` to `client/.env.local` and fill in the
+four `VITE_FIREBASE_*` values from the web app configuration in Firebase project
+settings. Restart the client dev server after changing environment variables.
+
+In Authentication → Settings → Authorized domains, add your development hostname
+(`localhost` or `127.0.0.1`, whichever you actually use) and your deployed domain.
+For Vercel, configure the same `VITE_FIREBASE_*` variables in the project settings
+and redeploy so Vite can include them in the client build. Firebase web configuration
+is public client configuration; never put service-account credentials in Vite variables.
+
+Without this configuration, Google sign-in is disabled and the rest of Aiva remains
+usable. Signed-in practice and mock-interview results are stored in Cloud Firestore
+under the user's Firebase UID. Create a Firestore database and publish the rules in
+`firestore.rules` before enabling sync. The dashboard shows connection and sync
+status. Browser-only progress can be imported explicitly after signing in. Pending
+writes are kept in account-specific local storage until acknowledged by Firestore.
+Chat and the optional Gemini key remain in this browser. The API is not protected
+by Firebase login.
+
+The Firebase project can use the no-cost Spark plan; free quotas apply and requests
+may stop when exhausted. Gemini API keys may belong to separate, billable projects:
+check their billing status before using them. Do not enable billing or paid services
+if the project must remain free.
+
 ### Prerequisites
 * [Node.js](https://nodejs.org/) (v18 or higher)
 * [Google AI Studio API Key](https://aistudio.google.com/)
