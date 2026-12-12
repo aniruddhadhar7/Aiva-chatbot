@@ -11,9 +11,9 @@
     radial-gradient(ellipse at 90% 92%,rgba(186,171,245,.17),transparent 35%),#f3f7ff;
 }
 [data-theme=light] .app .combinedHero{
-  background:linear-gradient(115deg,rgba(16,64,140,.96) 0%,rgba(27,80,164,.94) 52%,rgba(68,65,150,.91) 100%);
-  border-color:rgba(188,219,255,.36);
-  box-shadow:0 18px 42px rgba(30,78,155,.2),inset 0 1px rgba(255,255,255,.27);
+  background:linear-gradient(115deg,#071b42 0%,#0b2c63 54%,#163d79 100%);
+  border-color:rgba(160,202,255,.28);
+  box-shadow:0 18px 42px rgba(13,41,89,.25),inset 0 1px rgba(255,255,255,.18);
 }
 [data-theme=light] .combinedHero h1{color:#fff}
 [data-theme=light] .combinedHero p{color:#edf5ff}
@@ -43,3 +43,4 @@
 [data-theme=light] .app .accountAvatar{background:#e0ecff;color:#1e54aa}
 [data-theme=light] .app .syncStatus{color:#285d70}
 [data-theme=light] .app .rewardGuide strong{color:#8c5a08}
+
