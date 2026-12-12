@@ -58,17 +58,19 @@ const cleanJson = (text) => {
 };
 
 // Robust multi-key and multi-model caller with automatic failover
-async function callGeminiWithKeyAndModelRotation(customHeaderKey, apiCallFn) {
+async function callGeminiWithKeyAndModelRotation(customHeaderKey, apiCallFn, {models = CANDIDATE_MODELS, signal} = {}) {
   const apiKeys = getAvailableApiKeys(customHeaderKey);
   let lastError = null;
 
   for (const currentKey of apiKeys) {
     const aiInstance = new GoogleGenAI({ apiKey: currentKey });
-    for (const modelName of CANDIDATE_MODELS) {
+    for (const modelName of models) {
       try {
+        if (signal?.aborted) throw new Error("Request timed out");
         const result = await apiCallFn(aiInstance, modelName);
         return result;
       } catch (err) {
+        if (signal?.aborted) throw err;
         if (err.partialResponse) throw err;
         console.warn(`[Failover] Model (${modelName}) failed: ${err.message}`);
         lastError = err;
@@ -794,35 +796,28 @@ router.post("/viva/evaluate", async (req, res) => {
   }
 
   try {
-    const prompt = `You are an expert technical interviewer evaluating a student's answer in a campus placement viva round.
-Topic: ${topic} (${difficulty} Difficulty)
-Question: "${question}"
-Candidate Answer: "${userAnswer}"
-
-Evaluate constructively for campus recruitment standards. Return ONLY a JSON object:
-{
-  "score": 8,
-  "verdict": "Strong Answer" | "Good Attempt" | "Needs Improvement" | "Weak",
-  "feedback": "2-3 sentences of direct feedback on technical accuracy, clarity, and depth",
-  "missedPoints": ["Key point 1 missed", "Key point 2 missed"],
-  "idealAnswer": "Concise, benchmark placement model answer formatted with markdown bolding and bullet points"
-}`;
-
-    const data = await Promise.race([callGeminiWithKeyAndModelRotation(customHeaderKey, async (aiInstance, modelName) => {
+    const prompt = `Evaluate this placement interview answer for technical accuracy and clarity. Topic: ${topic} (${difficulty}).
+Question: ${question}
+Answer: ${userAnswer}
+Return JSON only: {"score": number from 0 to 10, "verdict": "short verdict", "feedback": "1-2 constructive sentences", "missedPoints": ["up to 3 missing points"], "idealAnswer": "brief accurate model answer"}.`;
+    const signal = AbortSignal.timeout(10000);
+    const data = await callGeminiWithKeyAndModelRotation(customHeaderKey, async (aiInstance, modelName) => {
       const response = await aiInstance.models.generateContent({
         model: modelName,
         contents: prompt,
         config: {
           responseMimeType: "application/json",
-          maxOutputTokens: 800,
+          maxOutputTokens: 600,
+          thinkingConfig: { thinkingLevel: "MINIMAL" },
+          abortSignal: signal,
         },
       });
       const parsed = cleanJson(response.text);
-      if (!parsed || parsed.score === undefined) {
+      if (!parsed || typeof parsed.score !== "number" || !Number.isFinite(parsed.score) || parsed.score < 0 || parsed.score > 10 || typeof parsed.feedback !== "string" || !parsed.feedback.trim()) {
         throw new Error("Invalid evaluation JSON from Gemini");
       }
       return parsed;
-    }), new Promise((_, reject) => setTimeout(() => reject(new Error("Evaluation timed out")), 10000))]);
+    }, {models: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"], signal});
 
     res.json(data);
   } catch (error) {
