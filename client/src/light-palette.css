@@ -1,0 +1,45 @@
+/* Light mode uses a coordinated blue, violet, and teal palette. */
+[data-theme=light]{
+  --ink:#19355c;
+  --muted:#496385;
+  --accent:#174fbd;
+  --soft:#e7f0ff;
+}
+[data-theme=light] .app{
+  background:radial-gradient(ellipse at 86% 2%,rgba(126,181,252,.35),transparent 40%),
+    radial-gradient(ellipse at 4% 50%,rgba(125,215,208,.2),transparent 37%),
+    radial-gradient(ellipse at 90% 92%,rgba(186,171,245,.17),transparent 35%),#f3f7ff;
+}
+[data-theme=light] .app .combinedHero{
+  background:linear-gradient(115deg,rgba(16,64,140,.96) 0%,rgba(27,80,164,.94) 52%,rgba(68,65,150,.91) 100%);
+  border-color:rgba(188,219,255,.36);
+  box-shadow:0 18px 42px rgba(30,78,155,.2),inset 0 1px rgba(255,255,255,.27);
+}
+[data-theme=light] .combinedHero h1{color:#fff}
+[data-theme=light] .combinedHero p{color:#edf5ff}
+[data-theme=light] .combinedHero p strong{color:#c8f5ff}
+[data-theme=light] .combinedHero .label{color:#c7f2ff}
+[data-theme=light] .combinedHero .primary{background:#b5efff;color:#123a70}
+[data-theme=light] .app .combinedHero :is(.secondary,.welcomeEdit){background:rgba(255,255,255,.16);border-color:rgba(231,245,255,.5);color:#fff}
+[data-theme=light] .app .side{background:rgba(238,246,255,.69);border-color:rgba(112,156,214,.24)}
+[data-theme=light] .app .side .brand{color:#183f80}
+[data-theme=light] .app :is(.sectionTitle h2,.progressGrid h2,.progressPageTitle h1,.practiceTitle h1,.chatIntro h1){color:#183e78}
+[data-theme=light] .app :is(.sectionTitle .label,.progressPageTitle .label,.practiceTitle .label,.chatIntro .label){color:#2357a7}
+[data-theme=light] .app .module:nth-child(1){background:linear-gradient(145deg,rgba(233,244,255,.88),rgba(255,255,255,.7))}
+[data-theme=light] .app .module:nth-child(2){background:linear-gradient(145deg,rgba(242,236,255,.83),rgba(255,255,255,.72))}
+[data-theme=light] .app .module:nth-child(3){background:linear-gradient(145deg,rgba(224,247,242,.84),rgba(255,255,255,.72))}
+[data-theme=light] .app .module:nth-child(1) h3{color:#1955b6}
+[data-theme=light] .app .module:nth-child(2) h3{color:#69429f}
+[data-theme=light] .app .module:nth-child(3) h3{color:#08746d}
+[data-theme=light] .app .module:nth-child(1) i{background:#d5eaff;color:#1955b6}
+[data-theme=light] .app .module:nth-child(2) i{background:#e9ddff;color:#69429f}
+[data-theme=light] .app .module:nth-child(3) i{background:#d2f3e9;color:#08746d}
+[data-theme=light] .app .progressSummary article:nth-child(2) strong{color:#70439f}
+[data-theme=light] .app .progressSummary article:nth-child(3) strong{color:#08746d}
+[data-theme=light] .app .progressSummary article:nth-child(4) strong{color:#9a5713}
+[data-theme=light] .app .motivation .label{color:#5d559c}
+[data-theme=light] .app .motivationIcon{color:#6b63a7}
+[data-theme=light] .app .motivation p{color:#344d72}
+[data-theme=light] .app .accountAvatar{background:#e0ecff;color:#1e54aa}
+[data-theme=light] .app .syncStatus{color:#285d70}
+[data-theme=light] .app .rewardGuide strong{color:#8c5a08}

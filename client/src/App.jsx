@@ -8,6 +8,7 @@ import "./stitch.css";
 import "./rewards.css";
 import "./mobile.css";
 import "./glass.css";
+import "./light-palette.css";
 import { normalizeQuestion } from "./questionFormat.js";
 import { AccountCard } from "./Auth.jsx";
 import { useAuth } from "./authContext.js";
